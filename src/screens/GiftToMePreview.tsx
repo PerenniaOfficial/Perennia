@@ -53,22 +53,24 @@ const sender = {
   photoUrl: DESIGN_PREVIEW_PROFILE_PHOTO_URL,
 }
 
-export function GiftToMePreview({ mode }: { mode: GiftPreviewMode }) {
-  return mode === 'send' ? <SendGiftPreview /> : <ReceiveGiftPreview />
+export function GiftToMePreview({ mode, backTo }: { mode: GiftPreviewMode; backTo?: string }) {
+  const destination = backTo ?? (mode === 'send' ? '/dev/design-preview?screen=visitorProfile' : '/dev/design-preview?screen=myProfile')
+  return mode === 'send' ? <SendGiftPreview backTo={destination} /> : <ReceiveGiftPreview backTo={destination} />
 }
 
-function GiftPreviewHeader({ person, eyebrow, title, description }: {
+function GiftPreviewHeader({ person, eyebrow, title, description, backTo }: {
   person: { name: string; photoUrl: string | null }
   eyebrow: string
   title: string
   description: string
+  backTo: string
 }) {
   const navigate = useNavigate()
 
   return (
     <header className="gift-preview-header">
       <div className="gift-preview-header__inner">
-        <button type="button" className="gift-preview-back" onClick={() => navigate('/dev/design-preview?screen=visitorProfile')}>
+        <button type="button" className="gift-preview-back" onClick={() => navigate(backTo)}>
           <ArrowLeft aria-hidden="true" /> Back
         </button>
         <div className="gift-preview-brand" aria-label="Perennia">
@@ -88,7 +90,7 @@ function GiftPreviewHeader({ person, eyebrow, title, description }: {
   )
 }
 
-function SendGiftPreview() {
+function SendGiftPreview({ backTo }: { backTo: string }) {
   const [step, setStep] = useState<'categories' | 'partners' | 'offerings' | 'review' | 'sent'>('categories')
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null)
@@ -135,6 +137,7 @@ function SendGiftPreview() {
     <div className="gift-preview-page gift-preview-page--send">
       <GiftPreviewHeader
         person={recipient}
+        backTo={backTo}
         eyebrow="A thoughtful gesture, shared safely"
         title={`Send ${recipient.name} a Gift`}
         description="Choose a category, explore fictional preview partners and select something meaningful."
@@ -253,7 +256,7 @@ function SendGiftPreview() {
 
 type ReceiveStage = 'request' | 'details' | 'accepted' | 'declined'
 
-function ReceiveGiftPreview() {
+function ReceiveGiftPreview({ backTo }: { backTo: string }) {
   const [stage, setStage] = useState<ReceiveStage>('request')
   const [consent, setConsent] = useState(false)
   const [supportStatus, setSupportStatus] = useState('')
@@ -270,6 +273,7 @@ function ReceiveGiftPreview() {
     <div className="gift-preview-page gift-preview-page--receive">
       <GiftPreviewHeader
         person={sender}
+        backTo={backTo}
         eyebrow="A gift request for you"
         title={`${sender.name} would like to send you a gift`}
         description="You are always in control. Review the gift, then accept or decline without sharing private details with the sender."
